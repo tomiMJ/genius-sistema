@@ -7,10 +7,11 @@
 
   const U = global.GeniusUtil, DB = global.GeniusDB, esc = U.esc;
   const SESION = 'genius_sesion';
+  try { document.documentElement.setAttribute('data-tema', global.localStorage.getItem('genius_tema') || 'oscuro'); } catch (e) { /* tema por defecto */ }
 
   /* ---------- fotos: se reducen antes de guardarlas ---------- */
   function comprimirImagen(archivo, max, calidad) {
-    max = max || 1000; calidad = calidad || 0.72;
+    max = max || 900; calidad = calidad || 0.65;
     return new Promise(function (ok, mal) {
       if (!/^image\//.test(archivo.type)) return mal(new Error('El archivo no es una imagen.'));
       const lector = new FileReader();

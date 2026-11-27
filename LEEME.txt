@@ -79,3 +79,31 @@ NOVEDADES (identidad visual)
 - Los documentos impresos (cotización y certificado) no cambian: siguen con su cabecera y logo originales.
 - Para ajustar los colores: variables al inicio de css/cliente.css, css/admin.css y css/documento.css (--tape es el azul de acento).
 - Pendiente: afinar los tonos exactos contra la página geniuschile.com (no se pudieron leer sus estilos desde aquí).
+
+NOVEDADES (comentarios de la socia y 30 mejoras)
+Cotizador del cliente
+- El cotizador ya no muestra ningún enlace al panel de socios; los socios entran escribiendo admin.html (contraseña de prueba: genius).
+- Patente obligatoria (con aviso junto al campo). Precios con puntos de miles. En el celular, la barra de abajo trae el botón del paso, también para enviar.
+- Línea de tiempo de servicios que no se pierde con muchos servicios. Pantalla final sin enlaces del panel de socios.
+- "Visitando taller": elige día y horario, o escribe / llama al número que se muestra.
+- Nombres: piloto / copiloto, cubre rueda (antes aleta), fender (antes cubre ruedas), focos y neblineros por separado.
+- Sellado cerámico por packs de 1, 3 y 5 años. Láminas de seguridad por grosor (4, 8 y 12 MIL incoloras; 4 y 8 MIL polarizadas).
+- Polarizado: delanteras, traseras, panorámico trasero o todas, con el dibujo de porcentajes y el logo de Genius en la patente.
+- Lámina Clear Plex para parabrisas. Wrap: colores específicos solo full; por pieza con alerón y pieza genérica S / M / L.
+- Detailing por zona (tapiz, alfombra, puertas, paneles, ductos) y Silver / Gold / Platinum.
+- Desabolladura y pintura: se pueden adjuntar fotos del daño (con vista previa y botón para quitarlas).
+- Extras: pasos suaves, total animado, quitar servicios desde el resumen, recomendaciones de combos, "versión más completa", confirmación animada con "Copiar código", compartir y descargar el resumen, tema claro / oscuro, modo ahorro de energía, guía de pasos.
+Panel de socios
+- Valor definitivo por línea en cada cotización (con puntos de miles), botón "punto medio", motivo obligatorio si algo queda fuera del rango. Al pasar a "Cotización enviada" queda listo el aviso para el cliente en Mensajes.
+- Nueva cotización desde el taller: botón "+ Nueva cotización" (o tecla N): busca al cliente en la base o créalo, y se abre el cotizador en modo socio. También "Nuevo cliente" sin cotización, ficha del cliente con vehículos, totales e historial, y "Cotizar otro trabajo".
+- Cómo llegó / cómo quedó el vehículo: fotos y observaciones. Para pasar a ejecución se piden las de llegada; para dejarlo listo, el checklist y las de entrega.
+- Trabajos: Estudio Genius / Externo (solo interno), capacidad separada, etiquetas de atraso o sin avance, arrastrar tarjetas entre etapas.
+- Compras e IVA: registra compras con factura o boleta; calcula IVA de venta, IVA de compra (solo facturas) e IVA a pagar o remanente por mes. Es una guía; el cierre lo hace el contador.
+- Panel: "Lo que necesita tu atención hoy". Cotizaciones: filtro "Sin responder +2 días", orden y duplicar. Respuestas rápidas por WhatsApp.
+- Catálogo: precios con puntos de miles, multiplicador por zona, marcas "por confirmar", respaldo (descargar / restaurar), medidor de espacio y registro de cambios.
+- Recorrido guiado la primera vez (se reabre desde el menú) y atajos: N, Ctrl+K, 1 a 9 y 0, ?.
+PRECIOS POR CONFIRMAR (son de ejemplo hasta que los socios los validen)
+- Sellado cerámico 1 / 3 / 5 años, láminas de seguridad (4, 8 y 12 MIL), polarizado, base de Clear Plex, alerón y piezas S / M / L de PPF y wrap, neblineros y focos.
+Si ya tenías datos guardados, usa "Restablecer datos de ejemplo" para ver las compras y fotos de muestra.
+QUEDA PARA EL HOSTING
+- Envío automático de correo y WhatsApp, aprobación de la cotización por el cliente con comprobante de transferencia y calendario, usuarios internos con comisiones y calendario compartido.

@@ -173,6 +173,9 @@
     // parachoques trasero
     s += parte('par_tras', trazo('M' + f(xL) + ',' + f(yBr + 1) + ' Q' + f(cx) + ',' + f(yBr - 5) + ' ' + f(xR) + ',' + f(yBr + 1) + ' L' + f(xR) + ',' + f(yR + 3) + ' L' + f(xL) + ',' + f(yR + 3) + ' Z'));
 
+    // alerón
+    s += parte('aleron', rect(cx - (tt - 12), yBr - 15, (tt - 12) * 2, 7, 3));
+
     // luces traseras (decorativas)
     [-1, 1].forEach(function (k) {
       s += '<rect x="' + f(cx + k * (tt - 16) - 8) + '" y="' + f(yBr - 7) + '" width="16" height="6" rx="3" fill="#9B3A3A" fill-opacity=".8" pointer-events="none"/>';
@@ -184,7 +187,14 @@
       let o = '';
       [-1, 1].forEach(function (k) {
         o += '<ellipse cx="' + f(cx + k * nn * 0.68) + '" cy="' + f(yH + 3) + '" rx="17" ry="6" transform="rotate(' + (k * -16) + ' ' + f(cx + k * nn * 0.68) + ' ' + f(yH + 3) + ')" ' + a + '/>' +
-          '<circle cx="' + f(cx + k * nn * 0.58) + '" cy="' + f(yF + g.bf * 0.62) + '" r="3.5" ' + a + '/>';
+          '';
+      });
+      return o;
+    });
+    s += parte('neblineros', function (a) {
+      let o = '';
+      [-1, 1].forEach(function (k) {
+        o += '<circle cx="' + f(cx + k * nn * 0.58) + '" cy="' + f(yF + g.bf * 0.62) + '" r="4.5" ' + a + '/>';
       });
       return o;
     });

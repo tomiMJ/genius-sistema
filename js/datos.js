@@ -15,6 +15,7 @@
     aviso: 'Prototipo con precios de ejemplo. Todos los valores son netos, más IVA.',
     whatsapp: '56946447572',
     capacidadMensual: 4,
+    abonoReserva: 50000,
     rango: { min: 0.92, max: 1.15 },
 
     carrocerias: [
@@ -29,22 +30,27 @@
     piezas: [
       { id: 'par_del', nombre: 'Parachoques delantero' },
       { id: 'capo', nombre: 'Capó' },
-      { id: 'aleta_i', nombre: 'Aleta izquierda' },
-      { id: 'aleta_d', nombre: 'Aleta derecha' },
-      { id: 'espejo_i', nombre: 'Espejo izquierdo' },
-      { id: 'espejo_d', nombre: 'Espejo derecho' },
-      { id: 'puerta_di', nombre: 'Puerta delantera izquierda' },
-      { id: 'puerta_dd', nombre: 'Puerta delantera derecha' },
-      { id: 'puerta_ti', nombre: 'Puerta trasera izquierda' },
-      { id: 'puerta_td', nombre: 'Puerta trasera derecha' },
+      { id: 'aleta_i', nombre: 'Cubre rueda piloto' },
+      { id: 'aleta_d', nombre: 'Cubre rueda copiloto' },
+      { id: 'espejo_i', nombre: 'Espejo piloto' },
+      { id: 'espejo_d', nombre: 'Espejo copiloto' },
+      { id: 'puerta_di', nombre: 'Puerta delantera piloto' },
+      { id: 'puerta_dd', nombre: 'Puerta delantera copiloto' },
+      { id: 'puerta_ti', nombre: 'Puerta trasera piloto' },
+      { id: 'puerta_td', nombre: 'Puerta trasera copiloto' },
       { id: 'techo', nombre: 'Techo' },
       { id: 'mascara', nombre: 'Máscara frontal' },
-      { id: 'cubre_del', nombre: 'Cubre ruedas delanteros (2)' },
-      { id: 'cubre_tras', nombre: 'Cubre ruedas traseros (2)' },
+      { id: 'cubre_del', nombre: 'Fender delanteros (2)' },
+      { id: 'cubre_tras', nombre: 'Fender traseros (2)' },
       { id: 'lips', nombre: 'Lips de puertas (2)' },
-      { id: 'focos', nombre: 'Focos y neblineros' },
+      { id: 'focos', nombre: 'Focos' },
+      { id: 'neblineros', nombre: 'Neblineros' },
       { id: 'trasera', nombre: 'Maleta / portón / tolva' },
-      { id: 'par_tras', nombre: 'Parachoques trasero' }
+      { id: 'par_tras', nombre: 'Parachoques trasero' },
+      { id: 'aleron', nombre: 'Alerón', opcional: true },
+      { id: 'gen_s', nombre: 'Pieza genérica S (0,2 a 0,5 m)', sinDibujo: true, opcional: true },
+      { id: 'gen_m', nombre: 'Pieza genérica M (0,55 a 1 m)', sinDibujo: true, opcional: true },
+      { id: 'gen_l', nombre: 'Pieza genérica L (1 a 1,5 m)', sinDibujo: true, opcional: true }
     ],
 
     servicios: [
@@ -53,48 +59,80 @@
         desc: 'Film transparente que protege la pintura de piedrazos y rayas. Precios por pieza, más IVA.',
         precios: {
           par_del: 215000, capo: 281000, aleta_i: 110000, aleta_d: 110000, mascara: 115000,
-          cubre_del: 215000, cubre_tras: 446000, lips: 277000, focos: 46000,
+          cubre_del: 215000, cubre_tras: 446000, lips: 277000, focos: 30000, neblineros: 16000,
           espejo_i: 38000, espejo_d: 38000, puerta_di: 123000, puerta_dd: 123000,
-          puerta_ti: 123000, puerta_td: 123000, techo: 281000, trasera: 169000, par_tras: 215000
+          puerta_ti: 123000, puerta_td: 123000, techo: 281000, trasera: 169000, par_tras: 215000,
+          aleron: 120000, gen_s: 60000, gen_m: 110000, gen_l: 180000
         },
+        pendientes: ['focos', 'neblineros', 'aleron', 'gen_s', 'gen_m', 'gen_l'],
         paquetes: [
-          { id: 'frontal', nombre: 'Kit frontal', piezas: ['capo', 'par_del', 'mascara', 'cubre_del', 'espejo_i', 'espejo_d', 'focos'], descuento: 0 },
-          { id: 'impacto', nombre: 'Kit alto impacto', piezas: ['capo', 'par_del', 'mascara', 'cubre_del', 'par_tras', 'espejo_i', 'espejo_d', 'focos'], descuento: 0 },
+          { id: 'frontal', nombre: 'Kit frontal', piezas: ['capo', 'par_del', 'mascara', 'cubre_del', 'espejo_i', 'espejo_d', 'focos', 'neblineros'], descuento: 0 },
+          { id: 'impacto', nombre: 'Kit alto impacto', piezas: ['capo', 'par_del', 'mascara', 'cubre_del', 'par_tras', 'espejo_i', 'espejo_d', 'focos', 'neblineros'], descuento: 0 },
           { id: 'full', nombre: 'Full protección', piezas: 'todas', descuento: 0 }
         ]
       },
       {
         id: 'ceramico', nombre: 'Sellado cerámico', tipo: 'paquete', multiple: false,
-        desc: 'Capa cerámica que da brillo profundo y repele agua y suciedad.',
+        desc: 'Capa cerámica que da brillo profundo y repele agua y suciedad. Elige la duración que necesitas.',
         niveles: [
-          { id: 'basico', nombre: 'Una capa', detalle: 'Protección base con brillo', base: 250000 },
-          { id: 'premium', nombre: 'Multicapa', detalle: 'Mayor durabilidad y espesor', base: 380000 }
+          { id: 'pack1', nombre: 'Pack 1 · 1 año', etiqueta: 'Premium', detalle: 'Cerámico por 12 meses', base: 250000, pend: true,
+            incluye: ['2 etapas de corrección 70%', 'Cerámico 12 meses', 'Sello sintético UV plásticos', 'Sello sintético vidrios', 'Detallado de llantas'] },
+          { id: 'pack2', nombre: 'Pack 2 · 3 años', etiqueta: 'Premium', detalle: 'Cerámico por 36 meses', base: 380000, pend: true,
+            incluye: ['2 etapas de corrección 80%', 'Cerámico 36 meses', 'Sello sintético UV plásticos', 'Sello sintético vidrios', 'Sellado cerámico de llantas cara exterior'] },
+          { id: 'pack3', nombre: 'Pack 3 · 5 años', etiqueta: 'Super premium', detalle: 'Cerámico por 60 meses', base: 520000, pend: true,
+            incluye: ['3 etapas de corrección 90% y abrillantado', 'Cerámico 60 meses', 'Sello cerámico plásticos', 'Sello cerámico vidrios', 'Sellado cerámico de llantas cara exterior'] }
         ]
       },
       {
         id: 'laminas', nombre: 'Láminas de seguridad', tipo: 'paquete', multiple: false,
-        desc: 'Refuerzan los vidrios ante impactos e intentos de robo.',
+        desc: 'Refuerzan los vidrios ante impactos e intentos de robo. Se miden por grosor (MIL).',
+        zonas: [
+          { id: 'laterales', nombre: 'Laterales y trasera', mult: 1 },
+          { id: 'todos', nombre: 'Todos los vidrios', mult: 1.45 }
+        ],
         niveles: [
-          { id: 'laterales', nombre: 'Laterales y trasera', detalle: 'Sin parabrisas', base: 180000 },
-          { id: 'completo', nombre: 'Todos los vidrios', detalle: 'Incluye parabrisas', base: 260000 }
+          { id: 'inc4', nombre: 'Incolora 4 MIL', detalle: 'Transparente', base: 180000, grupo: 'Incoloras', pend: true },
+          { id: 'inc8', nombre: 'Incolora 8 MIL', detalle: 'Transparente, más resistente', base: 220000, grupo: 'Incoloras', pend: true },
+          { id: 'inc12', nombre: 'Incolora 12 MIL', detalle: 'Transparente, máxima resistencia', base: 270000, grupo: 'Incoloras', pend: true },
+          { id: 'pol4', nombre: 'Polarizada 4 MIL', detalle: 'Con los porcentajes permitidos', base: 190000, grupo: 'Polarizadas', pend: true },
+          { id: 'pol8', nombre: 'Polarizada 8 MIL', detalle: 'Con los porcentajes permitidos', base: 240000, grupo: 'Polarizadas', pend: true }
         ]
       },
       {
-        id: 'polarizado', nombre: 'Polarizado', tipo: 'paquete', multiple: false,
-        desc: 'Láminas de control solar y privacidad.',
+        id: 'parabrisas', nombre: 'Lámina de parabrisas (Clear Plex)', tipo: 'paquete', multiple: false, sinFactor: true,
+        desc: 'Lámina de protección transparente para el parabrisas.',
+        rango: { min: 0.815, max: 1.185 },
         niveles: [
-          { id: 'laterales', nombre: 'Laterales y trasero', detalle: 'Vidrios traseros', base: 90000 },
-          { id: 'completo', nombre: 'Completo', detalle: 'Incluye parabrisas', base: 120000 }
+          { id: 'clearplex', nombre: 'Clear Plex', detalle: 'Protección del parabrisas', base: 270000 }
+        ]
+      },
+      {
+        id: 'polarizado', nombre: 'Polarizado', tipo: 'paquete', multiple: true, diagrama: true,
+        desc: 'Láminas de control solar y privacidad. Elige los vidrios que quieres polarizar.',
+        niveles: [
+          { id: 'del', nombre: 'Delanteras', detalle: 'Laterales delanteros (70%)', base: 35000, pend: true },
+          { id: 'tras', nombre: 'Traseras', detalle: 'Laterales traseros (28%)', base: 45000, pend: true },
+          { id: 'pano', nombre: 'Panorámico trasero', detalle: 'Luneta trasera (28%)', base: 30000, pend: true },
+          { id: 'todas', nombre: 'Todas', detalle: 'Todos los vidrios, mejor precio', base: 100000, exclusivo: true, pend: true }
         ]
       },
       {
         id: 'wrap', nombre: 'Wrap y cambio de color', tipo: 'pieza', color: '#F0836B',
         desc: 'Vinilo para cambiar color o personalizar piezas.',
+        nota: 'Por pieza hay disponibilidad inmediata de negro brillante, negro mate y carbono. Cualquier otro color específico se ofrece solo en cambio de color completo, y su valor depende del tamaño del vehículo.',
+        acabados: [
+          { id: 'negro_b', nombre: 'Negro brillante' },
+          { id: 'negro_m', nombre: 'Negro mate' },
+          { id: 'carbono', nombre: 'Carbono' },
+          { id: 'otro', nombre: 'Otro color específico', soloFull: true }
+        ],
         precios: {
           par_del: 110000, capo: 140000, aleta_i: 80000, aleta_d: 80000,
           espejo_i: 40000, espejo_d: 40000, puerta_di: 120000, puerta_dd: 120000,
-          puerta_ti: 110000, puerta_td: 110000, techo: 150000, trasera: 120000, par_tras: 100000
+          puerta_ti: 110000, puerta_td: 110000, techo: 150000, trasera: 120000, par_tras: 100000,
+          aleron: 90000, gen_s: 40000, gen_m: 70000, gen_l: 110000
         },
+        pendientes: ['aleron', 'gen_s', 'gen_m', 'gen_l'],
         paquetes: [
           { id: 'color', nombre: 'Cambio de color completo', piezas: 'todas', descuento: 0.12 }
         ]
@@ -113,11 +151,20 @@
       },
       {
         id: 'detailing', nombre: 'Detailing y limpieza', tipo: 'paquete', multiple: true,
-        desc: 'Limpieza profunda interior y exterior. Puedes combinar opciones.',
+        desc: 'Limpieza y detallado interior y exterior. Puedes combinar opciones.',
         niveles: [
-          { id: 'limpieza', nombre: 'Limpieza full', detalle: 'Interior y exterior', base: 70000 },
-          { id: 'tapiz', nombre: 'Sanitización y lavado de tapiz', detalle: 'Asientos y alfombras', base: 40000 },
-          { id: 'detail', nombre: 'Detailing completo', detalle: 'Limpieza y acabados finos', base: 180000 }
+          { id: 'limpieza', nombre: 'Limpieza full', detalle: 'Interior y exterior. El valor depende del tamaño del vehículo', base: 70000, grupo: 'Limpieza' },
+          { id: 'tapiz', nombre: 'Sanitización de tapiz', detalle: 'Solo tapiz', base: 40000, sinFactor: true, grupo: 'Limpieza' },
+          { id: 'alfombra', nombre: 'Limpieza de alfombra', detalle: 'Con desmonte de asientos', base: 60000, sinFactor: true, grupo: 'Limpieza' },
+          { id: 'puertas', nombre: 'Detallado de puertas', detalle: 'Por zona', base: 60000, sinFactor: true, grupo: 'Detallado por zona' },
+          { id: 'paneles', nombre: 'Detallado de paneles y manubrio', detalle: 'Por zona', base: 50000, sinFactor: true, grupo: 'Detallado por zona' },
+          { id: 'ductos', nombre: 'Sanitización de ductos', detalle: 'Con cambio de filtro y olor', base: 70000, sinFactor: true, grupo: 'Detallado por zona' },
+          { id: 'silver', nombre: 'Detallado Silver', detalle: 'Detallado completo', base: 150000, sinFactor: true, grupo: 'Detallado completo', excl: 'completo',
+            incluye: ['Aspirado interior', 'Limpieza detallada de paneles y puertas', 'Limpieza detallada de vidrios y espejos', 'Restaurador de plásticos interiores', 'Renovador de gomas y plásticos exteriores', 'Limpieza de carrocería', 'Limpieza de guardabarros', 'Encerado y pulido (brillo)'] },
+          { id: 'gold', nombre: 'Detallado Gold', detalle: 'Detallado completo', base: 220000, sinFactor: true, grupo: 'Detallado completo', excl: 'completo',
+            incluye: ['Aspirado interior (opcional con desmonte de asientos y lubricación de rieles)', 'Limpieza y lubricación de paneles y puertas', 'Descontaminación de vidrios y espejos', 'Restaurador de plásticos interiores', 'Coloración y renovador de gomas', 'Limpieza y lubricación de guardabarros', 'Detallado de llantas', 'Descontaminación química y mecánica de carrocería'] },
+          { id: 'platinum', nombre: 'Detallado Platinum', detalle: 'Detallado completo', base: 320000, sinFactor: true, grupo: 'Detallado completo', excl: 'completo',
+            incluye: ['Limpieza y aspirado interior (opcional con retiro y lubricación de rieles de asientos)', 'Lavado de tapiz', 'Limpieza y sanitización de alfombra y techo', 'Sanitización y limpieza detallada de paneles y puertas (opcional sellado sintético)', 'Descontaminado y sellado sintético de vidrios y espejos', 'Sellado de plásticos interiores', 'Coloración y renovador de gomas y plásticos exteriores', 'Limpieza y coloración de guardabarros', 'Detallado de llantas y sellado sintético cara exterior', 'Descontaminación química y mecánica de carrocería', 'Pulido de 2 etapas 70%'] }
         ]
       },
       {
@@ -180,6 +227,29 @@
         return true;
       });
     },
+    // piezas que cuentan en "todas" (sin alerón ni piezas genéricas)
+    piezasTodas: function (servicio, carId) {
+      return U.piezasServicio(servicio, carId).filter(function (id) {
+        const p = DATOS.piezas.find(function (x) { return x.id === id; });
+        return !(p && p.opcional);
+      });
+    },
+    factorDe: function (servicio, nivel, car) {
+      return (servicio && servicio.sinFactor) || (nivel && nivel.sinFactor) ? 1 : (car ? car.factor : 1);
+    },
+    // Patente chilena: AB1234 (antigua), BCDF12 (actual), moto AB123 / ABC12
+    patenteLimpia: function (p) { return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); },
+    patenteValida: function (p) {
+      const c = U.patenteLimpia(p);
+      return /^[A-Z]{4}\d{2}$/.test(c) || /^[A-Z]{2}\d{4}$/.test(c) || /^[A-Z]{2}\d{3}$/.test(c) || /^[A-Z]{3}\d{2}$/.test(c);
+    },
+    patenteFormato: function (p) {
+      const c = U.patenteLimpia(p);
+      return c.length > 2 ? c.slice(0, -2) + '-' + c.slice(-2) : c;
+    },
+    // dinero escrito por una persona: "1.200.000" -> 1200000
+    dineroNum: function (t) { const n = parseInt(String(t == null ? '' : t).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; },
+    dineroTxt: function (n) { return n ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; },
     redondear: function (n, modo) {
       return modo === 'abajo' ? Math.floor(n / 1000) * 1000 : Math.ceil(n / 1000) * 1000;
     },
@@ -360,9 +430,25 @@
       ],
       cuentas: [{ id: 'u1', rut: '11111111-1', email: 'matias@ejemplo.cl', hash: U.hash('demo1234'), clienteId: 'c1', creada: dias(300) }],
       documentos: [],
+      compras: [
+        { id: 'k1', fecha: dias(26), proveedor: 'Distribuidora de films', doc: 'factura', numero: '4521', concepto: 'Rollo de PPF 1,52 m', total: 714000 },
+        { id: 'k2', fecha: dias(14), proveedor: 'Insumos de detailing', doc: 'factura', numero: '1873', concepto: 'Productos cerámicos y pulido', total: 357000 },
+        { id: 'k3', fecha: dias(6), proveedor: 'Ferretería del barrio', doc: 'boleta', numero: '', concepto: 'Paños y cintas', total: 23800 }
+      ],
       precios: null
     };
     historicos(base);
+    // fotos de ejemplo de cómo llegó y cómo se entregó, y un trabajo hecho fuera del estudio
+    base.trabajos.forEach(function (t, i) {
+      const sol = base.solicitudes.find(function (x) { return x.folio === t.folio; });
+      if (!sol || t.etapa === 'abono' || t.etapa === 'materiales') return;
+      if (i < 4) {
+        sol.llegada = { fotos: [U.fotoDemo('Así llegó', '#3B37D6')], notas: 'Sin daños previos visibles. Pequeño rayón en parachoques trasero.', fecha: t.fechaInicio };
+        if (t.etapa === 'entregado') t.salida = { fotos: [U.fotoDemo('Así se entregó', '#1E8A5B')], notas: '', fecha: t.fechaEntrega };
+      }
+    });
+    const t6 = base.trabajos.find(function (t) { return t.folio === 'GEN-0006'; });
+    if (t6) { t6.lugar = 'externo'; t6.lugarDetalle = 'Instalación en taller aliado'; }
     return base;
   }
 
@@ -381,10 +467,31 @@
     d.recuperaciones = d.recuperaciones || [];
     d.cuentas = d.cuentas || [];
     d.documentos = d.documentos || [];
+    d.compras = d.compras || [];
+    d.auditoria = d.auditoria || [];
+    d.solicitudes.forEach(function (s) {
+      s.llegada = s.llegada || { fotos: [], notas: '', fecha: null };
+      // las cotizaciones antiguas con precio final reparten ese valor entre sus líneas
+      if (s.precioFinal && s.items.length && s.items.every(function (i) { return !i.final; })) {
+        if (s.items.length === 1) s.items[0].final = s.precioFinal;
+        else {
+          const pesos = s.items.map(function (i) { return i.evaluacion ? 0 : (i.min + i.max) / 2; }), suma = pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
+          let resto = s.precioFinal;
+          s.items.forEach(function (i, k) {
+            const v = k === s.items.length - 1 ? resto : Math.round(s.precioFinal * pesos[k] / suma / 1000) * 1000;
+            i.final = v; resto -= v;
+          });
+        }
+      }
+    });
     d.ajustes = Object.assign({ excel: false }, d.ajustes || {});
     d.plantillasMsg = d.plantillasMsg && d.plantillasMsg.length ? d.plantillasMsg : JSON.parse(JSON.stringify(PLANTILLAS_MSG));
     d.clientes.forEach(function (c) { c.vehiculos = c.vehiculos || []; c.canal = c.canal || 'ambos'; });
-    d.trabajos.forEach(function (t) { t.cobros = t.cobros || []; if (t.fechaEstimada === undefined) t.fechaEstimada = null; });
+    d.trabajos.forEach(function (t) {
+      t.cobros = t.cobros || []; if (t.fechaEstimada === undefined) t.fechaEstimada = null;
+      t.lugar = t.lugar || 'estudio'; t.lugarDetalle = t.lugarDetalle || '';
+      t.salida = t.salida || { fotos: [], notas: '', fecha: null };
+    });
     return d;
   }
 
@@ -435,6 +542,7 @@
           if (!o) return;
           if (o.precios && s.precios) Object.keys(o.precios).forEach(function (k) { s.precios[k] = o.precios[k]; });
           if (o.niveles && s.niveles) s.niveles.forEach(function (n) { if (o.niveles[n.id] != null) n.base = o.niveles[n.id]; });
+          if (o.zonas && s.zonas) s.zonas.forEach(function (z) { if (o.zonas[z.id] != null) z.mult = o.zonas[z.id]; });
         });
       }
     }

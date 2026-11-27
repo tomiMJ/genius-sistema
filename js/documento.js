@@ -45,7 +45,7 @@
         d.folioOrigen = s.folio;
         s.items.forEach(function (i) {
           let v = 0;
-          if (!i.evaluacion) v = (s.items.length === 1 && s.precioFinal) ? s.precioFinal : U.redondear((i.min + i.max) / 2, 'arriba');
+          if (i.final) v = i.final; else if (!i.evaluacion) v = (s.items.length === 1 && s.precioFinal) ? s.precioFinal : U.redondear((i.min + i.max) / 2, 'arriba');
           d.secciones.push({ titulo: i.nombre, texto: '', lineas: [{ detalle: i.detalle || i.nombre, valor: v }], descPct: 0, descEtiqueta: 'Descuento', sinTotal: true });
         });
       }
