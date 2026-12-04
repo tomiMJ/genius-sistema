@@ -248,6 +248,15 @@
       return c.length > 2 ? c.slice(0, -2) + '-' + c.slice(-2) : c;
     },
     // dinero escrito por una persona: "1.200.000" -> 1200000
+    unidades: { m: 'm', m2: 'm²', l: 'L', kg: 'kg', un: 'un', kit: 'kit', rollo: 'rollo' },
+    cantTxt: function (n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); },
+    // Texto corto de lo que se compró: "PPF · XPEL · 15 m"
+    conceptoCompra: function (db, c) {
+      return (c.lineas || []).map(function (l) {
+        const m = (db.materiales || []).find(function (x) { return x.id === l.mid; });
+        return (m ? m.nombre : 'Material') + (l.marca ? ' · ' + l.marca : '') + ' · ' + U.cantTxt(l.cant) + ' ' + (U.unidades[m ? m.unidad : 'un'] || '');
+      }).join(', ');
+    },
     dineroNum: function (t) { const n = parseInt(String(t == null ? '' : t).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; },
     dineroTxt: function (n) { return n ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; },
     redondear: function (n, modo) {
@@ -338,6 +347,67 @@
         actualizaciones: [{ id: 'ah' + (i + 1), fecha: dias(h[0]), texto: 'Entregamos tu vehículo. Gracias por confiar en Genius.', fotos: i === 0 ? [U.fotoDemo('Entrega final', '#1E8A5B')] : [], etapa: 'entregado' }]
       });
     });
+  }
+
+
+  /* ---------- Fase 3: materiales, proveedores, agenda y medios de pago de ejemplo ---------- */
+  function enDias(n) {
+    const d = new Date(Date.now() + n * 86400000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fase3(base) {
+    base.proveedores = [
+      { id: 'pv1', nombre: 'Distribuidora de films', telefono: '+56 9 6000 1111', correo: 'ventas@films.ejemplo.cl', notas: 'Despachan en 48 horas.' },
+      { id: 'pv2', nombre: 'Insumos de detailing', telefono: '+56 9 6000 2222', correo: '', notas: '' },
+      { id: 'pv3', nombre: 'Ferretería del barrio', telefono: '', correo: '', notas: '' },
+      { id: 'pv4', nombre: 'Importadora Sur', telefono: '+56 9 6000 4444', correo: 'contacto@sur.ejemplo.cl', notas: 'Más caro, pero tiene stock inmediato.' }
+    ];
+    base.materiales = [
+      { id: 'm1', nombre: 'PPF (film protector de pintura)', cat: 'ppf', unidad: 'm', min: 8 },
+      { id: 'm2', nombre: 'Sellador cerámico', cat: 'ceramico', unidad: 'kit', min: 1 },
+      { id: 'm3', nombre: 'Film de polarizado', cat: 'polarizado', unidad: 'm', min: 5 },
+      { id: 'm4', nombre: 'Compuesto de pulido', cat: 'pulido', unidad: 'l', min: 1 },
+      { id: 'm5', nombre: 'Paños de microfibra', cat: 'limpieza', unidad: 'un', min: 10 }
+    ];
+    function K(id, d, prov, doc, num, cat, lineas, total, concepto) {
+      const c = { id: id, fecha: dias(d), proveedor: prov, doc: doc, numero: num, cat: cat, total: total, concepto: concepto || '', folio: '' };
+      if (lineas) { c.lineas = lineas; c.concepto = U.conceptoCompra(base, c); }
+      return c;
+    }
+    base.compras = [
+      K('k0', 96, 'Distribuidora de films', 'factura', '4310', 'materiales', [{ mid: 'm1', marca: 'XPEL', cant: 15, total: 588000 }], 588000),
+      K('k0b', 88, 'Insumos de detailing', 'factura', '1702', 'materiales', [{ mid: 'm2', marca: 'Gtechniq', cant: 2, total: 440000 }], 440000),
+      K('k0c', 61, 'Distribuidora de films', 'factura', '4388', 'materiales', [{ mid: 'm1', marca: 'XPEL', cant: 15, total: 643500 }], 643500),
+      K('k0d', 50, 'Distribuidora de films', 'factura', '4440', 'materiales', [{ mid: 'm3', marca: '3M', cant: 30, total: 357000 }], 357000),
+      K('k0e', 40, 'Importadora Sur', 'factura', '922', 'materiales', [{ mid: 'm1', marca: 'Suntek', cant: 10, total: 520000 }], 520000),
+      K('k0f', 33, '', 'otro', '', 'local', null, 68000, 'Cuenta de luz del taller'),
+      K('k1', 26, 'Distribuidora de films', 'factura', '4521', 'materiales', [{ mid: 'm1', marca: 'XPEL', cant: 15, total: 714000 }], 714000),
+      K('k1b', 18, 'Distribuidora de films', 'factura', '4502', 'materiales', [{ mid: 'm3', marca: '3M', cant: 30, total: 392700 }], 392700),
+      K('k2', 14, 'Insumos de detailing', 'factura', '1873', 'materiales', [{ mid: 'm2', marca: 'Gtechniq', cant: 1, total: 238000 }, { mid: 'm4', marca: 'Menzerna', cant: 2, total: 119000 }], 357000),
+      K('k2b', 9, '', 'otro', '', 'local', null, 68000, 'Cuenta de luz del taller'),
+      K('k3', 6, 'Ferretería del barrio', 'boleta', '', 'materiales', [{ mid: 'm5', marca: 'Genérica', cant: 24, total: 23800 }], 23800),
+      K('k4', 5, 'Ferretería del barrio', 'boleta', '', 'herramientas', null, 45900, 'Pistola de calor')
+    ];
+    const uso = {
+      'GEN-0001': [{ mid: 'm1', marca: 'XPEL', cant: 6.5, costoUnit: 40000 }],
+      'GEN-0007': [{ mid: 'm2', marca: 'Gtechniq', cant: 1, costoUnit: 200000 }, { mid: 'm4', marca: 'Menzerna', cant: 0.4, costoUnit: 50000 }, { mid: 'm5', marca: 'Genérica', cant: 4, costoUnit: 833 }],
+      'GEN-0008': [{ mid: 'm1', marca: 'XPEL', cant: 12.5, costoUnit: 40000 }],
+      'GEN-0009': [{ mid: 'm4', marca: 'Menzerna', cant: 0.8, costoUnit: 50000 }, { mid: 'm5', marca: 'Genérica', cant: 6, costoUnit: 833 }],
+      'GEN-0010': [{ mid: 'm3', marca: '3M', cant: 4, costoUnit: 10000 }]
+    };
+    const medios = ['transferencia', 'efectivo', 'debito'];
+    base.trabajos.forEach(function (t, i) {
+      t.materiales = uso[t.folio] || [];
+      (t.pagos || []).forEach(function (p, j) { p.medio = p.tipo === 'abono' ? 'transferencia' : medios[(i + j) % 3]; });
+      if (t.id === 't1') t.fechaEstimada = enDias(4);
+      if (t.id === 't2') t.fechaEstimada = enDias(9);
+    });
+    base.agenda = [
+      { id: 'ev1', fecha: enDias(1), hora: '10:30', titulo: 'Evaluación presencial · Hyundai Tucson', tipo: 'visita', folio: 'GEN-0003', notas: 'Pulido completo y detailing. Confirmar por WhatsApp.' },
+      { id: 'ev2', fecha: enDias(2), hora: '15:00', titulo: 'Ingreso al estudio · Volkswagen T-Cross', tipo: 'ingreso', folio: 'GEN-0006', notas: '' },
+      { id: 'ev3', fecha: enDias(6), hora: '11:00', titulo: 'Visita al taller aliado', tipo: 'otro', folio: '', notas: 'Coordinar desabolladura de la D-Max.' },
+      { id: 'ev4', fecha: enDias(-3), hora: '16:30', titulo: 'Revisión postventa · Tesla Model 3', tipo: 'revision', folio: 'GEN-0007', notas: '' }
+    ];
   }
 
   function semilla() {
@@ -438,6 +508,7 @@
       precios: null
     };
     historicos(base);
+    fase3(base);
     // fotos de ejemplo de cómo llegó y cómo se entregó, y un trabajo hecho fuera del estudio
     base.trabajos.forEach(function (t, i) {
       const sol = base.solicitudes.find(function (x) { return x.folio === t.folio; });
@@ -468,6 +539,9 @@
     d.cuentas = d.cuentas || [];
     d.documentos = d.documentos || [];
     d.compras = d.compras || [];
+    d.materiales = d.materiales || [];
+    d.proveedores = d.proveedores || [];
+    d.agenda = d.agenda || [];
     d.auditoria = d.auditoria || [];
     d.solicitudes.forEach(function (s) {
       s.llegada = s.llegada || { fotos: [], notas: '', fecha: null };
@@ -487,7 +561,13 @@
     d.ajustes = Object.assign({ excel: false }, d.ajustes || {});
     d.plantillasMsg = d.plantillasMsg && d.plantillasMsg.length ? d.plantillasMsg : JSON.parse(JSON.stringify(PLANTILLAS_MSG));
     d.clientes.forEach(function (c) { c.vehiculos = c.vehiculos || []; c.canal = c.canal || 'ambos'; });
+    d.compras.forEach(function (c) {
+      c.cat = c.cat || 'materiales';
+      const n = String(c.proveedor || '').trim().toLowerCase();
+      if (n && !d.proveedores.some(function (p) { return p.nombre.trim().toLowerCase() === n; })) d.proveedores.push({ id: 'pv' + d.proveedores.length + Math.floor(Math.random() * 1000), nombre: c.proveedor.trim(), telefono: '', correo: '', notas: '' });
+    });
     d.trabajos.forEach(function (t) {
+      t.materiales = t.materiales || [];
       t.cobros = t.cobros || []; if (t.fechaEstimada === undefined) t.fechaEstimada = null;
       t.lugar = t.lugar || 'estudio'; t.lugarDetalle = t.lugarDetalle || '';
       t.salida = t.salida || { fotos: [], notas: '', fecha: null };

@@ -8,6 +8,7 @@
 
   const D = window.GENIUS_DATOS, U = window.GeniusUtil, DB = window.GeniusDB, C = window.GeniusComun;
   const esc = U.esc, clp = U.clp;
+  const F3 = window.GeniusFase3;
   const CLAVE = 'genius';
 
   const ESTADOS = [
@@ -111,7 +112,7 @@
   ];
   function ahoraSolo() { return new Date().toISOString(); }
 
-  const VISTAS = ['panel', 'cotizaciones', 'clientes', 'trabajos', 'historial', 'mensajes', 'finanzas', 'compras', 'documentos', 'catalogo'];
+  const VISTAS = ['panel', 'cotizaciones', 'clientes', 'trabajos', 'calendario', 'mensajes', 'historial', 'pagos', 'finanzas', 'compras', 'materiales', 'documentos', 'catalogo'];
   function trabajo(db, id) { return db.trabajos.find(function (x) { return x.id === id; }); }
   function hoyYMD() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function msEstimada(t) { return t.fechaEstimada ? new Date(t.fechaEstimada + 'T12:00:00').getTime() : null; }
@@ -156,6 +157,9 @@
     ['Cliente en el taller', 'Para cotizar a alguien que está en el taller usa "Nueva cotización" (o la tecla N). Busca al cliente en la base o créalo, y arma la cotización con el mismo cotizador de la web.'],
     ['Trabajos', 'Arrastra las tarjetas entre etapas. Antes de pasar a ejecución se pide registrar cómo llegó el vehículo, y antes de dejarlo listo, cómo quedó. Las etiquetas de colores avisan lo atrasado o sin avance.'],
     ['Compras e IVA', 'Anota cada compra con su documento. Las facturas dan crédito de IVA. El sistema calcula el IVA de venta, el IVA de compra y el IVA a pagar de cada mes. Es una guía: el cierre oficial lo hace tu contador.'],
+    ['Materiales y proveedores', 'Registra lo que compras con su proveedor y marca. El sistema guarda el historial de precios, avisa cuando un material sube y lleva el stock. Esa misma compra queda en Compras e IVA y en los gastos de Finanzas, sin escribirla dos veces.'],
+    ['Gastos y ganancia por trabajo', 'En cada trabajo anotas los materiales que se usaron. Con eso Genius calcula cuánto costó y cuánto ganaron. En Finanzas ves ingresos, gastos y utilidad del período, y la ganancia de cada trabajo entregado.'],
+    ['Pagos y calendario', 'En Pagos registras cada abono y saldo con su medio de pago y ves lo que falta por cobrar. En Calendario aparecen las entregas, las mantenciones de clientes y las citas que agendes.'],
     ['Atajos del teclado', [['N', 'Nueva cotización'], ['Ctrl + K', 'Buscar cliente, folio o patente'], ['1 a 9 y 0', 'Cambiar de sección'], ['?', 'Ver esta ayuda']]]
   ];
   function tourVisto() { try { return localStorage.getItem('genius_tour') === '1'; } catch (e) { return true; } }
@@ -178,17 +182,26 @@
   }
 
   /* ---------- lateral ---------- */
+  const NAV = [
+    ['Taller', [['panel', 'Panel'], ['cotizaciones', 'Cotizaciones'], ['clientes', 'Clientes'], ['trabajos', 'Trabajos'], ['calendario', 'Calendario'], ['mensajes', 'Mensajes'], ['historial', 'Historial']]],
+    ['Dinero', [['pagos', 'Pagos'], ['finanzas', 'Finanzas'], ['compras', 'Compras e IVA'], ['materiales', 'Materiales y proveedores']]],
+    ['Gestión', [['documentos', 'Documentos'], ['catalogo', 'Catálogo y precios']]]
+  ];
   function lateral(db) {
     const nuevas = db.solicitudes.filter(function (s) { return s.estado === 'nueva'; }).length;
     const pendMsg = (db.notificaciones || []).filter(function (n) { return !n.enviada.correo && !n.enviada.wa; }).length;
-    const items = [['panel', 'Panel', 0], ['cotizaciones', 'Cotizaciones', nuevas], ['clientes', 'Clientes', 0], ['trabajos', 'Trabajos', 0], ['historial', 'Historial', 0], ['mensajes', 'Mensajes', pendMsg], ['finanzas', 'Finanzas', 0], ['compras', 'Compras e IVA', 0], ['documentos', 'Documentos', 0], ['catalogo', 'Catálogo y precios', 0]];
+    const f3 = F3.contadores(db), cuenta = { cotizaciones: nuevas, mensajes: pendMsg, pagos: f3.pagos, materiales: f3.materiales };
     let h = '<img class="marca-logo" src="img/logo-genius.png" alt="Genius"><nav>';
-    items.forEach(function (i) {
-      h += '<button class="nav-btn' + (st.vista === i[0] ? ' act' : '') + '" data-vista="' + i[0] + '"><span>' + i[1] + '</span>' +
-        (i[2] ? '<span class="cnt">' + i[2] + '</span>' : '') + '</button>';
+    NAV.forEach(function (g, gi) {
+      h += '<div class="nav-grupo' + (gi ? ' con-sep' : '') + '"><div class="nav-tit">' + g[0] + '</div>';
+      g[1].forEach(function (i) {
+        h += '<button class="nav-btn' + (st.vista === i[0] ? ' act' : '') + '" data-vista="' + i[0] + '"><span>' + i[1] + '</span>' +
+          (cuenta[i[0]] ? '<span class="cnt">' + cuenta[i[0]] + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
     });
     h += '</nav><div class="nav-sep">Próximas fases</div>';
-    [['Pagos', 'Fase 3'], ['Materiales y proveedores', 'Fase 3'], ['Calendario', 'Fase 3'], ['Reportes', 'Fase 5']].forEach(function (x) {
+    [['Versión real', 'Fase 4'], ['Reportes', 'Fase 5']].forEach(function (x) {
       h += '<div class="nav-off"><span>' + x[0] + '</span><i>' + x[1] + '</i></div>';
     });
     h += '<div class="pie"><button type="button" id="btnNueva" class="btn-nav">+ Nueva cotización (N)</button><a href="index.html" target="_blank" rel="noopener">Ver cotizador de clientes</a><button type="button" id="btnTour">Recorrido y atajos</button><button type="button" id="btnSalir">Cerrar sesión</button></div>';
@@ -250,6 +263,7 @@
     if (pm) L.push([plural(pm, 'mensaje', 'mensajes') + ' para enviar a clientes', 'mensajes', null]);
     const mant = Msg.mantenciones(db).filter(function (m) { return !m.vencida && m.fecha.getTime() - hoy < 7 * 86400000; }).length;
     if (mant) L.push([plural(mant, 'mantención', 'mantenciones') + ' de clientes en los próximos 7 días', 'mensajes', null]);
+    F3.atencion(db).forEach(function (x) { L.push(x); });
     return '<div class="card atencion"><h3>Lo que necesita tu atención hoy</h3>' + (L.length ? '<ul>' + L.map(function (x) {
       return '<li><button class="link-btn" data-ir="' + x[1] + '|' + (x[2] || '') + '">' + esc(x[0]) + '</button></li>';
     }).join('') + '</ul>' : '<p class="mute">Todo al día. No hay nada urgente por ahora.</p>') + '</div>';
@@ -584,7 +598,9 @@
     h += '<div class="sec"><h3>Control</h3><div style="display:grid;gap:8px">' +
       chk('tAbono', t.abonoPagado, 'Abono pagado') + chk('tMat', t.materialesPedidos, 'Materiales pedidos') + chk('tApoyo', t.apoyoExterno, 'Requiere apoyo externo (por ejemplo, desarmar piezas grandes)') +
       '<label>Detalle del apoyo externo<input type="text" id="tApoyoDet" value="' + esc(t.apoyoDetalle) + '"></label>' + chk('tSaldo', t.saldoPagado, 'Saldo pagado') + '</div></div>';
+    h += F3.seccionPagos(db, t);
     h += '<div class="sec"><h3>Revisión de calidad</h3><div style="display:grid;gap:8px">' + CHECK.map(function (x, i) { return chk('tCk' + i, t.checklist[i], x); }).join('') + '</div></div>';
+    h += F3.seccionMateriales(db, t);
     h += '<div class="sec"><h3>Fotos de llegada y de entrega</h3><p class="mute">Así llegó y así se entrega: queda como respaldo ante cualquier duda. Para pasar a ejecución se piden las de llegada, y para dejarlo listo, las de cómo quedó.</p><div class="grid2"><div><b>Cómo llegó</b>' +
       (s ? bloqueFotos('ll', s.llegada, s.folio) : '<p class="mute">Este trabajo no tiene cotización asociada.</p>') + '</div><div><b>Cómo quedó</b>' + bloqueFotos('sl', t.salida, t.id) + '</div></div></div>';
     h += '<label>Notas internas (el cliente no las ve)<textarea id="tNotas">' + esc(t.notas) + '</textarea></label>';
@@ -596,23 +612,11 @@
       '<div style="margin-top:12px">' + (t.actualizaciones || []).slice().sort(function (x, y) { return new Date(y.fecha) - new Date(x.fecha); }).map(function (u) {
         return '<div style="border-top:1px solid var(--line);padding:8px 0"><div class="mute">' + fecha(u.fecha) + ' <button class="link-btn" data-delav="' + esc(id) + '|' + esc(u.id) + '">Quitar</button></div>' + esc(u.texto) + C.miniaturas(u.fotos) + '</div>';
       }).join('') + '</div></div>';
-    h += '<div class="sec"><h3>Pagos registrados</h3>' + ((t.pagos || []).length ? '<table class="lineas">' + t.pagos.map(function (p) {
-      return '<tr><td>' + fecha(p.fecha) + '</td><td>' + (p.tipo === 'abono' ? 'Abono' : 'Saldo') + '</td><td>' + esc(clp(p.monto)) + ' + IVA</td></tr>';
-    }).join('') + '</table>' : '<p class="mute">Todavía no hay pagos. Se registran al marcar abono o saldo como pagado.</p>') + '</div>';
     h += '<div class="acciones"><a class="btn-sec" href="documento.html?tipo=certificado&trabajo=' + encodeURIComponent(id) + '">Crear certificado</a><button class="btn-sec" data-cerrar>Cerrar</button><button class="btn" id="tGuardar" data-id="' + esc(id) + '">Guardar</button></div>';
     return h;
   }
   // El abono y el saldo marcados como pagados quedan registrados como ingresos
-  function syncPagos(t) {
-    t.pagos = t.pagos || [];
-    const precio = t.precioFinal || 0, abono = Math.round(precio * t.abonoPct / 100);
-    [['abono', t.abonoPagado, abono], ['saldo', t.saldoPagado, precio - abono]].forEach(function (x) {
-      const i = t.pagos.findIndex(function (p) { return p.tipo === x[0]; });
-      if (x[1] && i === -1) t.pagos.push({ fecha: new Date().toISOString(), monto: x[2], tipo: x[0] });
-      else if (x[1] && i !== -1) t.pagos[i].monto = x[2];
-      else if (!x[1] && i !== -1) t.pagos.splice(i, 1);
-    });
-  }
+  function syncPagos(t) { F3.syncPagos(t); }
   function chk(id, v, txt) { return '<label class="fila-check"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(txt) + '</label>'; }
 
 
@@ -669,7 +673,7 @@
   }
   function pagosLista(db) {
     const r = [];
-    db.trabajos.forEach(function (t) { (t.pagos || []).forEach(function (p) { r.push({ f: new Date(p.fecha), monto: p.monto, tipo: p.tipo, folio: t.folio }); }); });
+    db.trabajos.forEach(function (t) { (t.pagos || []).forEach(function (p) { r.push({ f: new Date(p.fecha), monto: p.monto, tipo: p.tipo, medio: p.medio || '', folio: t.folio }); }); });
     return r;
   }
   function sumar(pagos, a, b) { return pagos.reduce(function (s, p) { return p.f >= a && p.f < b ? s + p.monto : s; }, 0); }
@@ -691,37 +695,72 @@
     h += '<div class="kpi"><span>Por cobrar (trabajos en curso)</span><b>' + esc(m(porCobrar)) + '</b><span>Saldos y abonos pendientes</span></div>' +
       '<div class="kpi"><span>Ticket promedio del año</span><b>' + esc(entAnio.length ? m(entAnio.reduce(function (s, t) { return s + (t.precioFinal || 0); }, 0) / entAnio.length) : '$0') + '</b><span>' + entAnio.length + ' trabajos entregados</span></div></div>';
 
-    // gráfico
+    // ingresos y gastos por período
+    const G = F3.gastosLista(db);
+    function gasto(x, y) { return F3.sumarG(G, x, y, st.iva); }
     const cols = [];
     if (per === 'semana') for (let i = -11; i <= 0; i++) { const ini = inicioPeriodo('semana', ahora, i); cols.push({ ini: ini, et: ini.getDate() + '/' + (ini.getMonth() + 1) }); }
     else if (per === 'mes') for (let i = -11; i <= 0; i++) { const ini = inicioPeriodo('mes', ahora, i); cols.push({ ini: ini, et: MESES[ini.getMonth()] + (ini.getMonth() === 0 || i === -11 ? ' ' + String(ini.getFullYear()).slice(2) : '') }); }
     else { const y0 = Math.min.apply(null, pagos.map(function (p) { return p.f.getFullYear(); }).concat([ahora.getFullYear() - 1])); for (let y = y0; y <= ahora.getFullYear(); y++) cols.push({ ini: new Date(y, 0, 1), et: String(y) }); }
-    cols.forEach(function (c) { c.v = sumar(pagos, c.ini, finPeriodo(per, c.ini)) * k; });
-    const max = Math.max.apply(null, cols.map(function (c) { return c.v; }).concat([1]));
+    cols.forEach(function (c) { const f = finPeriodo(per, c.ini); c.v = sumar(pagos, c.ini, f) * k; c.g = gasto(c.ini, f); });
+    const max = Math.max.apply(null, cols.map(function (c) { return Math.max(c.v, c.g); }).concat([1]));
     const paso = Math.pow(10, Math.floor(Math.log10(max))), tope = Math.ceil(max / paso) * paso;
     const W = 640, H = 250, ml = 56, mb = 28, mt = 12, aw = W - ml - 8, ah = H - mb - mt, bw = aw / cols.length;
-    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ingresos por ' + (per === 'anio' ? 'año' : per) + '" style="width:100%;min-width:480px;height:auto">';
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ingresos y gastos por ' + (per === 'anio' ? 'año' : per) + '" style="width:100%;min-width:480px;height:auto">';
     for (let i = 0; i <= 4; i++) {
       const y = mt + ah - ah * i / 4;
-      svg += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="#D3DDE0" stroke-width="1"/><text x="' + (ml - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5E7580">' + esc(corto(tope * i / 4)) + '</text>';
+      svg += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="#D8DBEC" stroke-width="1"/><text x="' + (ml - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5C6285">' + esc(corto(tope * i / 4)) + '</text>';
     }
     cols.forEach(function (c, i) {
-      const hh = ah * c.v / tope, x = ml + i * bw + bw * 0.18, w = bw * 0.64, actual = i === cols.length - 1;
-      svg += '<g><title>' + esc(c.et + ': ' + clp(c.v)) + '</title><rect x="' + x + '" y="' + (mt + ah - hh) + '" width="' + w + '" height="' + Math.max(hh, c.v ? 1 : 0) + '" rx="2" fill="' + (actual ? '#F4C430' : '#173039') + '"/>' +
-        '<text x="' + (x + w / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#5E7580">' + esc(c.et) + '</text></g>';
+      const w = bw * 0.36, x0 = ml + i * bw + bw * 0.12, hi = ah * c.v / tope, hg = ah * c.g / tope, actual = i === cols.length - 1;
+      svg += '<g><title>' + esc(c.et + ' · ingresos ' + clp(c.v) + ' · gastos ' + clp(c.g)) + '</title>' +
+        '<rect x="' + x0 + '" y="' + (mt + ah - hi) + '" width="' + w + '" height="' + Math.max(hi, c.v ? 1 : 0) + '" rx="2" fill="' + (actual ? '#4B45FF' : '#0E1030') + '"/>' +
+        '<rect x="' + (x0 + w + 2) + '" y="' + (mt + ah - hg) + '" width="' + w + '" height="' + Math.max(hg, c.g ? 1 : 0) + '" rx="2" fill="#E8883A"/>' +
+        '<text x="' + (ml + i * bw + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#5C6285">' + esc(c.et) + '</text></g>';
     });
     svg += '</svg>';
-    h += '<div class="card" style="margin-bottom:16px"><div class="herr" style="margin-bottom:6px"><h3 style="margin-right:auto">Ingresos por período</h3>' +
-      [['semana', 'Semanal'], ['mes', 'Mensual'], ['anio', 'Anual']].map(function (x) { return '<button class="chip' + (per === x[0] ? ' act' : '') + '" data-fper="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      '</div><div style="overflow-x:auto">' + svg + '</div><p class="mute" style="font-size:.85rem">La barra amarilla es el período actual, que aún no termina.</p></div>';
+    const ini = inicioPeriodo(per, ahora, 0), fin = finPeriodo(per, ini), ant0 = inicioPeriodo(per, ahora, -1);
+    const ing = sumar(pagos, ini, fin) * k, gas = gasto(ini, fin), util = ing - gas, margen = ing ? Math.round(100 * util / ing) : null;
+    const utilAnt = sumar(pagos, ant0, finPeriodo(per, ant0)) * k - gasto(ant0, finPeriodo(per, ant0));
+    h += '<div class="card" style="margin-bottom:16px"><div class="herr" style="margin-bottom:10px"><h3 style="margin-right:auto">Ingresos, gastos y utilidad</h3>' +
+      [['semana', 'Semanal'], ['mes', 'Mensual'], ['anio', 'Anual']].map(function (x) { return '<button class="chip' + (per === x[0] ? ' act' : '') + '" data-fper="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="kpis kpis-res"><div class="kpi"><span>Ingresos · ' + nombres[per][0].toLowerCase() + '</span><b>' + esc(clp(ing)) + '</b><span>Lo cobrado en el período</span></div>' +
+      '<div class="kpi kpi-gasto"><span>Gastos · ' + nombres[per][0].toLowerCase() + '</span><b>' + esc(clp(gas)) + '</b><span>' + (ing ? Math.round(100 * gas / ing) + '% de los ingresos' : 'Materiales, equipos y cuentas') + '</span></div>' +
+      '<div class="kpi kpi-' + (util >= 0 ? 'ok' : 'pagar') + '"><span>Utilidad · ' + nombres[per][0].toLowerCase() + '</span><b>' + esc(clp(util)) + '</b><span>' + (margen === null ? 'Sin ingresos todavía' : margen + '% de los ingresos') + ' · ' + nombres[per][1].toLowerCase() + ': ' + esc(clp(utilAnt)) + '</span></div></div>' +
+      '<div class="leyenda"><span><i style="background:#0E1030"></i>Ingresos</span><span><i style="background:#E8883A"></i>Gastos</span><span><i style="background:#4B45FF"></i>Ingresos del período actual, que aún no termina</span></div>' +
+      '<div style="overflow-x:auto">' + svg + '</div>' +
+      '<p class="mute" style="font-size:.85rem;margin-top:6px">' + (st.iva ? 'Con IVA: lo cobrado menos lo pagado en compras.' : 'Los gastos con factura se cuentan sin IVA, porque ese IVA se recupera. Boletas y otros documentos se cuentan completos.') + '</p></div>';
 
-    // detalle
-    const ini = inicioPeriodo(per, ahora, 0), fin = finPeriodo(per, ini);
+    // en qué se gasta
+    const gp = G.filter(function (x) { return x.f >= ini && x.f < fin; }).sort(function (a, b) { return b.f - a.f; });
+    const porCat = {}; gp.forEach(function (x) { porCat[x.cat] = (porCat[x.cat] || 0) + (st.iva ? x.total : x.neto); });
+    const catMax = Math.max.apply(null, Object.keys(porCat).map(function (c) { return porCat[c]; }).concat([1]));
+    h += '<div class="dos-col pagos-col" style="margin-bottom:16px"><div class="card"><h3>En qué se gastó · ' + esc(nombres[per][0].toLowerCase()) + '</h3>' +
+      (Object.keys(porCat).length ? Object.keys(porCat).sort(function (a, b) { return porCat[b] - porCat[a]; }).map(function (c) {
+        return '<div class="bf-fila"><div class="bf-txt"><span>' + esc(F3.CAT_GASTO[c] || 'Otros') + '</span><b>' + esc(clp(porCat[c])) + '</b></div><div class="barra gasto"><i style="width:' + Math.max(3, Math.round(100 * porCat[c] / catMax)) + '%"></i></div></div>';
+      }).join('') : '<p class="mute">No hay gastos registrados en este período.</p>') +
+      '<p class="mute" style="font-size:.85rem;margin-top:8px">Los gastos se anotan en <button class="link-btn" data-vista="materiales">Materiales y proveedores</button> y en <button class="link-btn" data-vista="compras">Compras e IVA</button>.</p></div>' +
+      '<div class="card"><h3>Detalle de gastos</h3>' + (gp.length ? '<div class="tabla-wrap" style="border:0;max-height:300px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Proveedor y detalle</th><th>Monto</th></tr></thead><tbody>' +
+        gp.slice(0, 40).map(function (x) {
+          return '<tr><td>' + fecha(x.c.fecha) + '</td><td><b>' + esc(x.c.proveedor || '—') + '</b><br><span class="mute">' + esc(x.c.concepto || '') + '</span></td><td><b>' + esc(clp(st.iva ? x.total : x.neto)) + '</b>' + (x.c.doc === 'factura' && !st.iva ? '<br><span class="mute">Factura, sin IVA</span>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<p class="mute">No hay gastos registrados en este período.</p>') + '</div></div>';
+
+    // ganancia por trabajo
+    const ult = entregados(db).slice(0, 8);
+    h += '<div class="card" style="margin-bottom:16px"><h3>Ganancia por trabajo</h3><p class="mute" style="margin-bottom:8px">Últimos trabajos entregados. Precio menos los materiales anotados en cada trabajo. Valores netos, sin IVA.</p>' +
+      (ult.length ? '<div class="tabla-wrap" style="border:0"><table><thead><tr><th>Trabajo</th><th>Precio</th><th>Materiales</th><th>Ganancia</th><th>Margen</th></tr></thead><tbody>' + ult.map(function (x) {
+        const r = F3.resultado(db, x.t), sin = !(x.t.materiales || []).length && !r.dir;
+        return '<tr class="click" data-trab="' + esc(x.t.id) + '"><td><b>' + esc(x.s.folio) + '</b><br><span class="mute">' + esc(cliente(db, x.s.clienteId).nombre + ' · ' + nombreVeh(x.s)) + '</span></td><td>' + esc(clp(r.precio)) + '</td>' +
+          (sin ? '<td colspan="3"><span class="tag tag-aviso">Sin materiales anotados</span> <span class="mute">Anótalos en el trabajo para ver la ganancia</span></td>' :
+            '<td>' + esc(clp(r.mat + r.dir)) + '</td><td><b class="' + (r.gan >= 0 ? 'txt-ok' : 'txt-mal') + '">' + esc(clp(r.gan)) + '</b></td><td>' + (r.margen === null ? '—' : Math.round(r.margen) + '%') + '</td>') + '</tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="mute">Todavía no hay trabajos entregados.</p>') + '</div>';
+
+    // detalle de ingresos
     const det = pagos.filter(function (p) { return p.f >= ini && p.f < fin; }).sort(function (a, b) { return b.f - a.f; });
-    h += '<div class="card"><h3>Pagos de ' + nombres[per][0].toLowerCase() + '</h3>' + (det.length ? '<div class="tabla-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Folio</th><th>Cliente</th><th>Tipo</th><th>Monto</th></tr></thead><tbody>' +
+    h += '<div class="card"><h3>Pagos de ' + nombres[per][0].toLowerCase() + '</h3>' + (det.length ? '<div class="tabla-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Folio</th><th>Cliente</th><th>Tipo</th><th>Medio</th><th>Monto</th></tr></thead><tbody>' +
       det.map(function (p) {
         const s = solicitud(db, p.folio);
-        return '<tr><td>' + fecha(p.f.toISOString()) + '</td><td>' + esc(p.folio) + '</td><td>' + esc(s ? cliente(db, s.clienteId).nombre : '') + '</td><td>' + (p.tipo === 'abono' ? 'Abono' : 'Saldo') + '</td><td>' + esc(m(p.monto)) + '</td></tr>';
+        return '<tr><td>' + fecha(p.f.toISOString()) + '</td><td>' + esc(p.folio) + '</td><td>' + esc(s ? cliente(db, s.clienteId).nombre : '') + '</td><td>' + esc(F3.tipoPagoTxt(p.tipo)) + '</td><td>' + esc(F3.MEDIOS[p.medio] || '—') + '</td><td>' + esc(m(p.monto)) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="mute">No hay pagos registrados en este período.</p>') + '</div>';
     return h;
   }
@@ -750,13 +789,14 @@
       '<div class="kpi"><span>IVA de compra (crédito)</span><b>' + esc(clp(m.ivaCompra)) + '</b><span>Solo las facturas dan crédito</span></div>' +
       '<div class="kpi kpi-' + (favor ? 'ok' : 'pagar') + '"><span>' + (favor ? 'Remanente a favor' : 'IVA a pagar') + '</span><b>' + esc(clp(Math.abs(m.aPagar))) + '</b><span>' + (favor ? 'Queda como crédito para el mes siguiente' : 'Venta menos compra') + '</span></div>' +
       '<div class="kpi"><span>Compras del mes</span><b>' + esc(clp(m.totalCompras)) + '</b><span>' + m.compras.length + ' documento' + (m.compras.length === 1 ? '' : 's') + ', con IVA incluido</span></div></div>';
-    h += '<div class="card" style="margin-bottom:16px"><h3>Agregar una compra</h3><div class="form-compra">' +
+    h += '<div class="card" style="margin-bottom:16px"><h3>Agregar una compra</h3><p class="mute" style="margin-bottom:8px">Para materiales con marca y cantidad, usa <button class="link-btn" data-vista="materiales">Materiales y proveedores</button>: así queda el historial de precios y el stock. Aquí van las demás compras, como herramientas, arriendo o cuentas.</p><div class="form-compra">' +
       '<label>Fecha<input type="date" id="cpFecha" value="' + esc(hoyYMD()) + '"></label>' +
       '<label>Proveedor<input type="text" id="cpProv" placeholder="Ej: Distribuidora de films" autocomplete="off"></label>' +
       '<label>Documento<select id="cpDoc"><option value="factura">Factura</option><option value="boleta">Boleta</option><option value="otro">Otro</option></select></label>' +
       '<label>N° (opcional)<input type="text" id="cpNum" autocomplete="off"></label>' +
       '<label class="ancho2">Qué se compró<input type="text" id="cpConc" placeholder="Ej: Rollo de PPF 1,52 m" autocomplete="off"></label>' +
       '<label>Monto total, con IVA' + inputDinero('cpMonto', 0, 'placeholder="Ej: 119.000"') + '</label>' +
+      '<label>Tipo de gasto<select id="cpCat">' + Object.keys(F3.CAT_GASTO).map(function (k) { return '<option value="' + k + '">' + esc(F3.CAT_GASTO[k]) + '</option>'; }).join('') + '</select></label>' +
       '<label>Trabajo asociado (opcional)<select id="cpFolio"><option value="">Ninguno</option>' + db.trabajos.filter(function (t) { return t.etapa !== 'entregado'; }).map(function (t) { return '<option value="' + esc(t.folio) + '">' + esc(t.folio) + '</option>'; }).join('') + '</select></label>' +
       '</div><p class="error" id="cpError" role="alert" hidden></p><div class="acciones"><button class="btn" id="cpAgregar">Registrar compra</button></div></div>';
     h += '<div class="card"><h3>Compras de ' + esc(m.nombre) + '</h3>';
@@ -766,7 +806,7 @@
       m.compras.forEach(function (c) {
         const f = c.doc === 'factura';
         h += '<tr><td>' + fecha(c.fecha) + '</td><td>' + esc(c.proveedor || '—') + '</td><td>' + esc(DOCS[c.doc] || 'Otro') + (c.numero ? ' <span class="mute">N° ' + esc(c.numero) + '</span>' : '') +
-          '</td><td>' + esc(c.concepto || '') + (c.folio ? ' <span class="tag tag-est">' + esc(c.folio) + '</span>' : '') + '</td><td>' + (f ? esc(clp(c.total - ivaIncluido(c.total))) : '—') + '</td><td>' + (f ? esc(clp(ivaIncluido(c.total))) : '<span class="mute">Sin crédito</span>') +
+          '</td><td>' + esc(c.concepto || '') + ' <span class="tag ' + ((c.cat || 'materiales') === 'materiales' ? 'tag-est' : 'tag-ext') + '">' + esc(F3.CAT_GASTO[c.cat || 'materiales'] || 'Otros') + '</span>' + (c.folio ? ' <span class="tag tag-aviso">' + esc(c.folio) + '</span>' : '') + '</td><td>' + (f ? esc(clp(c.total - ivaIncluido(c.total))) : '—') + '</td><td>' + (f ? esc(clp(ivaIncluido(c.total))) : '<span class="mute">Sin crédito</span>') +
           '</td><td><b>' + esc(clp(c.total)) + '</b></td><td><button class="btn-sec btn-chico" data-delcompra="' + esc(c.id) + '">Quitar</button></td></tr>';
       });
       h += '</tbody></table></div>';
@@ -783,7 +823,8 @@
     if (!monto) return falla('Escribe el monto total del documento, con el IVA incluido.', 'cpMonto');
     const db = DB.get();
     db.compras = db.compras || [];
-    db.compras.push({ id: 'k' + Date.now(), fecha: new Date(f + 'T12:00:00').toISOString(), proveedor: prov, doc: $('cpDoc').value, numero: $('cpNum').value.trim(), concepto: conc, total: monto, folio: $('cpFolio').value || '' });
+    db.compras.push({ id: 'k' + Date.now(), fecha: new Date(f + 'T12:00:00').toISOString(), proveedor: prov, doc: $('cpDoc').value, numero: $('cpNum').value.trim(), concepto: conc, total: monto, folio: $('cpFolio').value || '', cat: $('cpCat').value || 'otro' });
+    F3.asegurarProveedor(db, prov);
     registrar(db, 'Compra registrada: ' + (prov || conc) + ' por ' + clp(monto));
     DB.save(db);
     st.cper = f.slice(0, 7);
@@ -983,7 +1024,7 @@
       else if (!reducir) vistaEl.classList.add('entra');
       vistaPrev = v;
     } else vistaEl.classList.remove('entra');
-    vistaEl.innerHTML = v === 'panel' ? vistaPanel(db) : v === 'cotizaciones' ? vistaCot(db) : v === 'clientes' ? vistaClientes(db) : v === 'trabajos' ? vistaTrabajos(db) : v === 'documentos' ? vistaDocs(db) : v === 'historial' ? vistaHistorial(db) : v === 'finanzas' ? vistaFinanzas(db) : v === 'mensajes' ? vistaMensajes(db) : v === 'compras' ? vistaCompras(db) : vistaCatalogo();
+    vistaEl.innerHTML = v === 'panel' ? vistaPanel(db) : v === 'cotizaciones' ? vistaCot(db) : v === 'clientes' ? vistaClientes(db) : v === 'trabajos' ? vistaTrabajos(db) : v === 'documentos' ? vistaDocs(db) : v === 'historial' ? vistaHistorial(db) : v === 'finanzas' ? vistaFinanzas(db) : v === 'mensajes' ? vistaMensajes(db) : v === 'compras' ? vistaCompras(db) : F3.vistas[v] ? F3.vistas[v](db) : vistaCatalogo();
     const f = flipAntes; flipAntes = null; aplicarFlip(f);
   }
   function abrirModal(html) {
@@ -1149,12 +1190,14 @@
       return;
     }
     if (q('#xFinanzas')) {
-      const db = DB.get(), rows = [['Fecha', 'Folio', 'Cliente', 'Tipo', 'Monto neto', 'IVA 19%', 'Total con IVA']];
+      const db = DB.get(), rows = [['Fecha', 'Folio', 'Cliente', 'Tipo', 'Medio de pago', 'Monto neto', 'IVA 19%', 'Total con IVA']];
       pagosLista(db).sort(function (a, b) { return a.f - b.f; }).forEach(function (p) {
         const sol = solicitud(db, p.folio);
-        rows.push([p.f.toLocaleDateString('es-CL'), p.folio, sol ? cliente(db, sol.clienteId).nombre : '', p.tipo === 'abono' ? 'Abono' : 'Saldo', Math.round(p.monto), Math.round(p.monto * 0.19), Math.round(p.monto * 1.19)]);
+        rows.push([p.f.toLocaleDateString('es-CL'), p.folio, sol ? cliente(db, sol.clienteId).nombre : '', F3.tipoPagoTxt(p.tipo), F3.MEDIOS[p.medio] || '', Math.round(p.monto), Math.round(p.monto * 0.19), Math.round(p.monto * 1.19)]);
       });
-      descargarCSV('pagos-genius.csv', rows); return;
+      rows.push([], ['Gastos'], ['Fecha', 'Proveedor', 'Detalle', 'Tipo de gasto', 'Documento', 'Monto neto (sin IVA si hay factura)', 'Total pagado']);
+      F3.gastosLista(db).sort(function (a, b) { return a.f - b.f; }).forEach(function (g) { rows.push([g.f.toLocaleDateString('es-CL'), g.c.proveedor, g.c.concepto, F3.CAT_GASTO[g.cat] || 'Otros', DOCS[g.c.doc] || 'Otro', Math.round(g.neto), Math.round(g.total)]); });
+      descargarCSV('finanzas-genius.csv', rows); return;
     }
     if (q('#pmAdd')) { const db = DB.get(); db.plantillasMsg.push({ id: 'pm' + Date.now(), titulo: 'Nuevo mensaje', texto: 'Hola {cliente}, ' }); DB.save(db); return pintar(); }
     if ((el = q('[data-pm-del]'))) { const db = DB.get(); db.plantillasMsg = db.plantillasMsg.filter(function (x) { return x.id !== el.dataset.pmDel; }); DB.save(db); return pintar(); }
@@ -1365,6 +1408,11 @@
     } else { $('loginError').hidden = false; }
   });
 
+  F3.init({
+    st: st, pintar: pintar, toast: toast, abrirModal: abrirModal, cerrarModal: cerrarModal, modalTrab: modalTrab, solicitud: solicitud, cliente: cliente,
+    nombreVeh: nombreVeh, nombreEtapa: nombreEtapa, registrar: registrar, inputDinero: inputDinero, btnExcel: btnExcel, descargarCSV: descargarCSV,
+    hoyYMD: hoyYMD, MESES_L: MESES_L, DOCS: DOCS, Msg: Msg
+  });
   DB.aplicarPrecios();
   iniciar();
 })();
